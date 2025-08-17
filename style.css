@@ -1,0 +1,813 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
+:root {
+    --primaryColor: #282B4E;
+    --secondaryColor: #363869;
+    --iconColor: #1AD1E1;
+
+    --primaryColor: #F4F6FB;
+    --secondaryColor: #FFFFFF;
+    --orangeColor: #ff4000;
+
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+    font-family: "Poppins", sans-serif;
+}
+
+li {
+    list-style-type: none;
+}
+
+body {
+    height: 100vh;
+    width: 100vw;
+    background-color: var(--primaryColor);
+}
+
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 66px;
+    height: 30px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    -webkit-transition: .4s;
+    transition: .4s;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 23px;
+    width: 23px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    -webkit-transition: .4s;
+    transition: .4s;
+}
+
+input:checked+.slider {
+    background-color: green;
+}
+
+input:focus+.slider {
+    box-shadow: 0 0 1px green;
+}
+
+input:checked+.slider:before {
+    -webkit-transform: translateX(35px);
+    -ms-transform: translateX(35px);
+    transform: translateX(35px);
+}
+
+/* Rounded sliders */
+.slider.round {
+    border-radius: 34px;
+}
+
+.slider.round:before {
+    border-radius: 50%;
+}
+
+.topHeading {
+    width: 100%;
+    padding: 10px;
+    padding-top: 25px;
+    color: black;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.topHeading p {
+    opacity: 0.5;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.topHeading h3 {
+    font-size: 22px;
+}
+
+.topHeading .right svg {
+    width: 45px;
+}
+
+.mainContent {
+    height: 71%;
+    overflow: scroll;
+}
+
+.hide {
+    display: none;
+}
+
+.dashBlock {
+    width: 100%;
+    height: fit-content;
+    padding: 5px 10px;
+    margin-top: 10px;
+}
+
+.dashBlock label {
+    width: 100%;
+    display: none;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.dashBlock select {
+    width: 100%;
+    font-size: 16px;
+    padding: 5px;
+    border-radius: 10px;
+    background-color: white;
+    margin-top: 5px;
+}
+
+.dashBlock .RequestItem {
+    width: 100%;
+    background-color: white;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+    padding: 5px;
+    margin-top: 10px;
+    gap: 2px;
+}
+
+.RequestItem .top {
+    font-size: 12px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin: 0;
+}
+
+.RequestItem .mid {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0;
+}
+
+.RequestItem .bottom {
+    font-size: 12px;
+    margin: 0;
+}
+
+.dashBlock h3 {
+    font-size: 18px;
+}
+
+.countsContainer {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 5px;
+}
+
+.countsContainer .countCard {
+    width: 30%;
+    height: 75px;
+    background-color: white;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.countsContainer .countCard.total {
+    background-color: var(--orangeColor);
+    color: white;
+}
+
+.countsContainer .countCard.accepted {
+    background-color: green;
+    color: white;
+}
+
+.countsContainer .countCard.rejected {
+    background-color: red;
+    color: white;
+}
+
+.countsContainer .countCard h3 {
+    font-size: 24px;
+}
+
+.countsContainer .countCard p {
+    font-size: 14px;
+    text-align: center;
+    width: 100%;
+}
+
+
+.buttomNavBarContainer {
+    width: 100%;
+    height: 75px;
+    position: fixed;
+    bottom: 20px;
+    padding: 0px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.buttomNavBarContainer .NavBar {
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+    background-color: var(--orangeColor);
+    background-color: #03081d;
+}
+
+.buttomNavBarContainer .NavBar .NavItem {
+    width: 100px;
+    height: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition-duration: 0.2s;
+}
+
+.buttomNavBarContainer .NavBar .NavItem svg {
+    width: 40px;
+    height: 40px;
+}
+
+
+.buttomNavBarContainer .NavBar .NavItem.active {
+    background-color: rgba(255, 255, 255, 0.2);
+    height: fit-content;
+    padding: 7px;
+    border-radius: 20px;
+}
+
+.tabs {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 0px;
+    font-size: 16px;
+
+    /* background-color: white; */
+}
+
+.tabs p {
+    width: 30%;
+    text-align: center;
+}
+
+.tabs p.active {
+    font-weight: bold;
+    padding: 5px 0px;
+    border-bottom: 5px solid var(--orangeColor);
+}
+
+.tabScreen {
+    height: 100%;
+}
+
+.tabContent {
+    width: 100%;
+    height: 89%;
+    overflow: scroll;
+    margin-top: 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-bottom: 10px;
+}
+
+.tabContent .RequestItem {
+    width: 95%;
+}
+
+.tabContent.hide {
+    display: none;
+}
+
+.popupContainer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.confirmPopUp {
+    background-color: white;
+    width: 90%;
+    height: fit-content;
+    border-radius: 10px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.confirmPopUp h2 {
+    font-size: 22px;
+    width: 100%;
+    text-align: center;
+}
+
+.confirmPopUp p {
+    font-size: 12px;
+}
+
+.confirmPopUp .btnContainer {
+    width: 100%;
+}
+
+.confirmPopUp .btnContainer button {
+    height: 40px;
+    outline: none;
+    border: none;
+    font-weight: bold;
+}
+
+.confirmPopUp .btnContainer.btn1 button {
+    width: 100%;
+}
+
+.confirmPopUp .btnContainer.btn2 {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 10px;
+}
+
+.confirmPopUp .btnContainer.btn2.hide {
+    display: none;
+}
+
+.confirmPopUp .btnContainer.btn2 button {
+    width: 48%;
+    background-color: red;
+    color: white;
+}
+
+p.closeBtn {
+    font-size: 14px;
+    color: red;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.popupContainer.hide {
+    display: none;
+}
+
+.confirmPopUp.hide {
+    display: none;
+}
+
+.tabGroupDate {
+    font-weight: bold;
+    margin: 10px 0 5px 0;
+    text-align: left;
+    width: 100%;
+    font-size: 14px;
+    opacity: 0.7;
+}
+
+.inputFields {
+    height: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 95%;
+    margin: auto;
+    margin-top: 10px;
+}
+
+.inputFields label {
+    width: 100%;
+    font-size: 14px;
+    color: black;
+}
+
+.inputFields input {
+    width: 100%;
+    border: none;
+    border-bottom: solid 2px rgba(0, 0, 0, 0.4);
+    font-size: 16px;
+    padding: 5px;
+}
+
+.inputFields select {
+    width: 100%;
+    border: none;
+    border-bottom: solid 2px rgba(0, 0, 0, 0.4);
+    font-size: 16px;
+    padding: 5px;
+    margin-top: 5px;
+}
+
+.inputFields input[type="file"] {
+    border: none;
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+.inputFields button {
+    width: 100%;
+    height: 45px;
+    background-color: var(--textSpanColor);
+    border: none;
+    outline: none;
+    color: white;
+    font-weight: bold;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.inputFields p {
+    font-size: 16px;
+    margin-top: 5px;
+    color: red;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.inputFields.hide {
+    display: none;
+}
+
+.PD_Times {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.PD_Times .inputFields {
+    width: 45%;
+}
+
+.erMsg {
+    color: red;
+    font-size: 12px;
+    font-weight: 600;
+    width: 95%;
+    margin: auto;
+}
+
+.borderBottom {
+    width: 100%;
+    text-align: center;
+    padding-bottom: 5px;
+    border-bottom: dashed 2px gray;
+    margin-bottom: 5px;
+}
+
+.Finalverdict {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: bold;
+    width: 100%;
+}
+
+.Finalverdict p {
+    font-size: 16px;
+}
+
+#timeLeft_VLD {
+    font-size: 22px;
+    font-weight: bold;
+    color: green;
+    width: 100%;
+    text-align: center;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+#timeLeft_VLD span {
+    display: block;
+    width: 15%;
+}
+
+#timeLeft_VLD.timeUp {
+    color: red;
+}
+
+.loginScreen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #282B4E;
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    transition-duration: 0.5s;
+}
+
+.loginForm {
+    width: 85%;
+    height: fit-content;
+    background-color: var(--primaryColor);
+    border-radius: 10px;
+    box-shadow: 0px 2px 4px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: 10px;
+}
+
+.loginForm h3 {
+    padding: 5px 0px;
+    font-size: 24px;
+    width: 95%;
+    text-align: center;
+    border-bottom: 2px solid gray;
+}
+
+.loginForm button {
+    padding: 10px 0px;
+    width: 95%;
+    margin-top: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    outline: none;
+    border: none;
+    background-color: #282B4E;
+    color: white;
+}
+
+#errorMsg {
+    font-size: 12px;
+    width: 95%;
+    margin-top: 5px;
+}
+
+.loginScreen.close {
+    margin-left: -1000px;
+}
+
+.Screens {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    background-color: rgba(0, 0, 0, 0.8);
+}
+
+.Screens.close {
+    margin-left: -1000px;
+}
+
+.menuScreen {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    transition-duration: 0.3s;
+}
+
+.menuScreen .outside {
+    width: 20%;
+    height: 100%;
+}
+
+.menuScreen .menu {
+    width: 80%;
+    height: 100%;
+    background-color: var(--primaryColor);
+}
+
+.menuScreen .menu .header {
+    height: 180px;
+    background-color: #03081d;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    color: white;
+}
+
+.menuScreen .menu .header h2 {
+    padding-bottom: 30px;
+    font-size: 32px;
+}
+
+.menuScreen .menu .header h2 span {
+    color: #ff4000;
+}
+
+.menuScreen .menu .header p {
+    font-size: 12px;
+    opacity: 0.7;
+    text-align: right;
+    width: 100%;
+    padding-right: 10px;
+    padding-bottom: 5px;
+}
+
+.menuScreen .menu .menuContent {
+    width: 100%;
+    height: calc(100% - 180px);
+    list-style-type: none;
+}
+
+.menuScreen .menu .menuContent li {
+    width: 95%;
+    margin: auto;
+    font-size: 15px;
+    padding: 15px 0px;
+    border-bottom: 1px solid gray;
+    font-weight: 600;
+}
+
+.menuScreen .menu .menuContent li.toggleBtn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.avlScreen {
+    background-color: var(--primaryColor);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    transition-duration: 0.5s;
+}
+
+.avlScreen .header {
+    width: 100%;
+    height: 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background-color: #03081d;
+}
+
+.avlScreen .header h3 {
+    color: white;
+    width: 100%;
+    text-align: center;
+}
+
+.avlScreen .content {
+    width: 95%;
+    height: 100%;
+}
+
+.searchBar {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 25px;
+    height: 40px;
+}
+
+.searchBar input {
+    width: 68%;
+    height: 100%;
+    border: none;
+    background-color: white;
+    border-bottom: 2px solid black;
+    text-indent: 10px;
+    font-size: 14px;
+}
+
+.searchBar button {
+    width: 30%;
+    height: 100%;
+    border: none;
+    outline: none;
+    font-weight: bold;
+    background-color: green;
+    color: white;
+}
+
+.selectOptions {
+    width: 100%;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: row;
+    align-content: center;
+    justify-content: start;
+    height: 30px;
+}
+
+.selectOptions .option {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.selectOptions .option label {
+    font-size: 16px;
+}
+
+.selectOptions .option input {
+    height: 30px;
+    width: 20px;
+}
+
+.areasList {
+    background-color: white;
+    padding: 5px;
+    border-radius: 5px;
+    overflow-y: scroll;
+    height: 450px;
+    margin-top: 10px;
+}
+
+.areasList li {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 0px;
+    border-bottom: 1px solid gray;
+}
+
+.areasList li input {
+    height: 18px;
+    width: 18px;
+}
+
+.BackIcon {
+    width: 100%;
+    height: 60px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    padding-left: 10px;
+}
+
+.BackIcon svg {
+    height: 40px;
+    width: 40px;
+}

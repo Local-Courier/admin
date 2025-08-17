@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Local Courier Admin</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- ✅ Firebase App + Database CDN -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+</head>
+
+<body>
+    <div class="topHeading">
+        <div class="left">
+            <p id="time_date_Home">Tue, July 01, 2025</p>
+            <h3 id="mainTitle">Dashboard</h3>
+        </div>
+        <div class="right">
+            <!-- <p>On Du</p> -->
+            <!-- <label class="switch hide">
+                <input type="checkbox" id="duty_Toggle" onchange="dutyStatus()">
+                <span class="slider round"></span>
+            </label> -->
+
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" onclick="openMenu()">
+                <path d="M4 6H20M4 12H20M4 18H20" stroke="#000000" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" />
+            </svg>
+
+        </div>
+    </div>
+
+    <div class="mainContent " id="homeScreenContent">
+        <div class="dashBlock" style="margin-top: 0px;">
+            <label for="dropDown">Data Period</label>
+            <Select onchange="fillDashboard(this.value)">
+                <option value="T">Today</option>
+                <option value="W">This Week</option>
+                <option value="M">This Month</option>
+                <option value="TO">Total</option>
+            </Select>
+        </div>
+
+        <div class="dashBlock" style="margin-top: 5px;">
+            <h3>Requests</h3>
+            <div class="countsContainer">
+                <div class="countCard total">
+                    <h3 id="totalREQcount">0</h3>
+                    <p>Total</p>
+                </div>
+
+                <div class="countCard accepted">
+                    <h3 id="acceptedREQcount">0</h3>
+                    <p>On Duty</p>
+                </div>
+
+                <div class="countCard rejected">
+                    <h3 id="rejectedREQcount">0</h3>
+                    <p>Off Duty</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashBlock">
+            <h3>Orders</h3>
+            <div class="countsContainer">
+                <div class="countCard total">
+                    <h3 id="totalORDcount">0</h3>
+                    <p>Total</p>
+                </div>
+
+                <div class="countCard accepted">
+                    <h3 id="acceptedORDcount">0</h3>
+                    <p>Live</p>
+                </div>
+
+                <div class="countCard rejected">
+                    <h3 id="rejectedORDcount">0</h3>
+                    <p>Processed</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashBlock">
+            <h3>Live Updates</h3>
+            <div id="liveORDcontainer">
+
+            </div>
+            <div id="liveREQcontainer">
+
+            </div>
+        </div>
+    </div>
+
+    <div class="mainContent hide" id="requestScreenContent">
+        <div class="dashBlock tabScreen" style="margin-top: 0px;">
+            <div class="tabs" id="requestTabs">
+                <p class="active" onclick="changeRequestTabs(this)">All</p>
+                <p onclick="changeRequestTabs(this)">On Duty</p>
+                <p onclick="changeRequestTabs(this)">Off Duty</p>
+            </div>
+
+            <div class="tabContent" id="allREQcontent">
+
+            </div>
+
+            <div class="tabContent" id="acceptedREQcontent">
+
+            </div>
+
+            <div class="tabContent" id="rejectedREQcontent">
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="mainContent hide" id="ordersScreenContent">
+        <div class="dashBlock tabScreen" style="margin-top: 0px;">
+            <div class="tabs" id="orderTabs">
+                <p class="active" onclick="changeOrderTabs(this)">All</p>
+                <p onclick="changeOrderTabs(this)">Live</p>
+                <p onclick="changeOrderTabs(this)">Processed</p>
+            </div>
+
+            <div class="tabContent" id="allORDcontent">
+
+            </div>
+
+            <div class="tabContent" id="liveORDcontent">
+
+            </div>
+
+            <div class="tabContent" id="processedORDcontent">
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="popupContainer hide" id="popupContainer">
+        <div class="confirmPopUp hide" id="AVL_confirmPopUp">
+            <!-- <h3>Available</h3> -->
+            <h2 id="locationsCNF_REQ">Medchal - Ameerpet</h2>
+            <p>Do you wants to confirm the availability?</p>
+            <div class="btnContainer btn1" style="margin-top: 20px;">
+                <button style="background-color: green; color: white;" id="REQ_confirmBtn"
+                    onclick="confirmOrder()">Confirm</button>
+            </div>
+            <div class="btnContainer btn2">
+                <button id="REQ_rejectBtn" onclick="rejectOrder()">Reject</button>
+                <button onclick="closeREQpopup()">Close</button>
+            </div>
+        </div>
+
+        <div class="confirmPopUp hide" id="ORD_confirmPopUp">
+            <!-- <h3>Available</h3> -->
+            <h2 id="PD_Areas_Popup" style="font-size: 18px;">Medchal - Ameerpet</h2>
+            <p id="PD_Points_Popup">Bus Station - Mythivanam Bus Stop</p>
+            <!-- <p id="MOB_Details_Popup">9666334165 - 9154916500</p> -->
+            <p id="item_Details_Popup">Books/Records</p>
+
+            <div class="PD_Times">
+                <div class="inputFields">
+                    <label>Pickup Time </label>
+                    <input id="pickupTimeInput" type="time">
+                </div>
+
+                <div class="inputFields">
+                    <label>Delivery Time </label>
+                    <input id="deliveryTimeInput" type="time">
+                </div>
+            </div>
+
+            <div class="inputFields">
+                <label>Order Number </label>
+                <input id="orderNumberInput">
+            </div>
+
+            <div class="inputFields">
+                <label>Sender Name </label>
+                <input id="senderNameInput">
+            </div>
+
+            <div class="inputFields">
+                <label>Sender Mobile </label>
+                <input id="senderMobileInput" type="number">
+            </div>
+
+            <div class="inputFields">
+                <label>Recipient Name </label>
+                <input id="recipientNameInput">
+            </div>
+
+            <div class="inputFields">
+                <label>Recipient Mobile </label>
+                <input id="recipientMobileInput" type="number">
+            </div>
+
+            <p class="erMsg hide" id="erMsg">Please fill the required fields</p>
+
+            <div class="btnContainer btn1" style="margin-top: 20px;">
+                <button style="background-color: green; color: white;" onclick="confirmOrderAction()">Accept</button>
+            </div>
+
+            <div class="btnContainer btn2 hide">
+                <button onclick="closeREQpopup()">Close</button>
+                <button id="ORD_acceptBtn" style="background-color: green;color: white;">Accept</button>
+            </div>
+
+            <p class="closeBtn" onclick="closeREQpopup()">Close</p>
+        </div>
+
+        <div class="confirmPopUp hide" id="ORD_RJC_confirmPopUp">
+            <!-- <h3>Available</h3> -->
+            <h2 id="locationsCNF_REJ">Medchal - Ameerpet</h2>
+            <p>Do you wants to reject the order?</p>
+            <div class="inputFields">
+                <label>Reject Reason </label>
+                <input id="rejectReasonInput">
+            </div>
+
+            <div class="btnContainer btn2">
+                <button onclick="closeREQpopup()" style="background-color: green;">Close</button>
+                <button id="ORD_CNF_rejectBtn" onclick="rejectOrderAction()">Reject</button>
+            </div>
+        </div>
+
+        <div class="confirmPopUp hide" id="viewOrder_PopUp">
+            <h2 id="PD_Areas_VD_Popup" style="font-size: 18px;">Medchal - Ameerpet</h2>
+            <p id="PD_Points_VD_Popup">Bus Station - Mythivanam Bus Stop</p>
+            <p id="SR_Details_VD_Popup">Raj Ganesh - Durga Prasad</p>
+            <p id="MOB_Details_VD_Popup">9666334165 - 9154916500</p>
+            <p id="item_Details_VD_Popup" class="borderBottom">Books/Records</p>
+            <p id="orderNo_VD_Popup" style="font-weight: bold; font-size: 14;">Order Number: 23V83N98</p>
+            <p id="date_VD_Popup">09/07/2025</p>
+            <p id="time_VD_Popup">6:30 PM - 8:30 PM</p>
+            <p id="duration_VD_Popup">Duration : 0/-</p>
+            <p id="verdict_VD_Popup">Duration : 0/-</p>
+            <p class="borderBottom" id="paymentMode_VD_Popup">Payment Mode: Online</p>
+
+            <div class="Finalverdict">
+                <p id="amount_VD_Popup">Amount: 120/-</p>
+                <p style="color: green;" id="status_VD_popup">Delivered</p>
+            </div>
+
+            <div class="btnContainer btn1" style="margin-top: 10px;">
+                <button style="background-color: #282B4E; color: white;" onclick="closeREQpopup()">Close</button>
+            </div>
+        </div>
+
+        <div class="confirmPopUp hide" id="viewLiveOrder_PopUp">
+            <h2 id="PD_Areas_VLD_Popup" style="font-size: 18px;">Medchal - Ameerpet</h2>
+            <p id="PD_Points_VLD_Popup">Bus Station - Mythivanam Bus Stop</p>
+            <p id="SR_Details_VLD_Popup">Raj Ganesh - Durga Prasad</p>
+            <p id="MOB_Details_VLD_Popup">9666334165 - 9154916500</p>
+            <p id="item_Details_VLD_Popup" class="borderBottom">Books/Records</p>
+            <p id="orderNo_VLD_Popup" style="font-weight: bold; font-size: 14;">Order Number: 23V83N98</p>
+            <p id="date_VLD_Popup">09/07/2025</p>
+            <p id="time_VLD_Popup">6:30 PM - 8:30 PM</p>
+            <!-- <p id="discount_VLD_Popup">Discount : 0/-</p> -->
+            <p id="amount_VLD_Popup" style="font-weight: bold;">Amount : 120/-</p>
+            <p id="status_VLD_popup" class="borderBottom" style="font-weight: bold;">Status : Accepted</p>
+            <p id="timeLeft_VLD">
+                <span id="T_hrs">00</span> :
+                <span id="T_min">00</span> :
+                <span id="T_sec">00</span>
+            </p>
+            <div class="inputFields" style="margin-top: 0px;">
+                <label>Track Status </label>
+                <input id="trackStatus_Input_VLD">
+            </div>
+
+            <div class="btnContainer btn2">
+                <button onclick="closeREQpopup()" id="VLD_Close_Btn">Close</button>
+                <button id="VLD_Update_Track_Btn" style="background-color: orangered;"
+                    onclick="updateTrackInfo()">Update</button>
+            </div>
+            <div class="btnContainer btn1" style="margin-top: 10px;">
+                <button style="background-color: green; color: white;" id="VLD_Delivered_Btn"
+                    onclick="openDEL_CNF_Popup()">Delivered</button>
+            </div>
+        </div>
+
+        <div class="confirmPopUp hide" id="ORD_Delivered_CNF_PopUp">
+            <h2 id="locationsCNF_DEL">Medchal - Ameerpet</h2>
+            <p>Is the order Delivered Successfully?</p>
+            <div class="inputFields">
+                <label>Payment Mode </label>
+                <input id="PaymentMode_Input_VLD">
+            </div>
+
+            <div class="btnContainer btn2">
+                <button onclick="closeREQpopup()">Close</button>
+                <button style="background-color: green;" onclick="deliveriedAction()">Delivered</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="buttomNavBarContainer">
+        <div class="NavBar" id="NavBar">
+
+            <div class="NavItem " onclick="navigation(this)" id="REQ">
+                <svg fill="#FFF" viewBox="0 0 16 16" id="request-send-16px" xmlns="http://www.w3.org/2000/svg">
+                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                    <g id="SVGRepo_iconCarrier">
+                        <path id="Path_44" data-name="Path 44"
+                            d="M-18,11a2,2,0,0,0,2-2,2,2,0,0,0-2-2,2,2,0,0,0-2,2A2,2,0,0,0-18,11Zm0-3a1,1,0,0,1,1,1,1,1,0,0,1-1,1,1,1,0,0,1-1-1A1,1,0,0,1-18,8Zm2.5,4h-5A2.5,2.5,0,0,0-23,14.5,1.5,1.5,0,0,0-21.5,16h7A1.5,1.5,0,0,0-13,14.5,2.5,2.5,0,0,0-15.5,12Zm1,3h-7a.5.5,0,0,1-.5-.5A1.5,1.5,0,0,1-20.5,13h5A1.5,1.5,0,0,1-14,14.5.5.5,0,0,1-14.5,15ZM-7,2.5v5A2.5,2.5,0,0,1-9.5,10h-2.793l-1.853,1.854A.5.5,0,0,1-14.5,12a.493.493,0,0,1-.191-.038A.5.5,0,0,1-15,11.5v-2a.5.5,0,0,1,.5-.5.5.5,0,0,1,.5.5v.793l1.146-1.147A.5.5,0,0,1-12.5,9h3A1.5,1.5,0,0,0-8,7.5v-5A1.5,1.5,0,0,0-9.5,1h-7A1.5,1.5,0,0,0-18,2.5v3a.5.5,0,0,1-.5.5.5.5,0,0,1-.5-.5v-3A2.5,2.5,0,0,1-16.5,0h7A2.5,2.5,0,0,1-7,2.5Zm-7.854,3.646L-12.707,4H-14.5a.5.5,0,0,1-.5-.5.5.5,0,0,1,.5-.5h3a.5.5,0,0,1,.191.038.506.506,0,0,1,.271.271A.5.5,0,0,1-11,3.5v3a.5.5,0,0,1-.5.5.5.5,0,0,1-.5-.5V4.707l-2.146,2.147A.5.5,0,0,1-14.5,7a.5.5,0,0,1-.354-.146A.5.5,0,0,1-14.854,6.146Z"
+                            transform="translate(23)"></path>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="NavItem active" onclick="navigation(this)" id="HOME">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                    <g id="SVGRepo_iconCarrier">
+                        <path
+                            d="M22 12.2039V13.725C22 17.6258 22 19.5763 20.8284 20.7881C19.6569 22 17.7712 22 14 22H10C6.22876 22 4.34315 22 3.17157 20.7881C2 19.5763 2 17.6258 2 13.725V12.2039C2 9.91549 2 8.77128 2.5192 7.82274C3.0384 6.87421 3.98695 6.28551 5.88403 5.10813L7.88403 3.86687C9.88939 2.62229 10.8921 2 12 2C13.1079 2 14.1106 2.62229 16.116 3.86687L18.116 5.10812C20.0131 6.28551 20.9616 6.87421 21.4808 7.82274"
+                            stroke="#FFF" stroke-width="1.5" stroke-linecap="round"></path>
+                        <path d="M15 18H9" stroke="#FFF" stroke-width="1.5" stroke-linecap="round"></path>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="NavItem" onclick="navigation(this)" id="ORD">
+                <svg viewBox="0 0 32 32" id="svg5" version="1.1" xmlns="http://www.w3.org/2000/svg"
+                    xmlns:svg="http://www.w3.org/2000/svg" fill="#000000">
+                    <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                    <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
+                    <g id="SVGRepo_iconCarrier">
+                        <defs id="defs2"></defs>
+                        <g id="layer1" transform="translate(-108,-484)">
+                            <path
+                                d="m 132,505.01367 a 1,1 0 0 0 -1,1 v 2 a 1.0001,1.0001 0 0 0 1,1 h 2 a 1,1 0 0 0 1,-1 1,1 0 0 0 -1,-1 h -1 v -1 a 1,1 0 0 0 -1,-1 z"
+                                id="path453747"
+                                style="color:#FFF;fill:#FFF;fill-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4.1;-inkscape-stroke:none">
+                            </path>
+                            <path
+                                d="m 115,504.01367 a 1,1 0 0 0 -1,1 1,1 0 0 0 1,1 h 3 a 1,1 0 0 0 1,-1 1,1 0 0 0 -1,-1 z"
+                                id="path453737"
+                                style="color:#FFF;fill:#FFF;fill-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4.1;-inkscape-stroke:none">
+                            </path>
+                            <path
+                                d="m 114,486.01367 a 1.0001,1.0001 0 0 0 -0.85742,0.48438 l -3,5 a 1.0001,1.0001 0 0 0 -0.0234,0.0684 1.0001,1.0001 0 0 0 -0.0703,0.20507 1.0001,1.0001 0 0 0 -0.0371,0.1836 1.0001,1.0001 0 0 0 -0.0117,0.0586 v 17 a 1.0001,1.0001 0 0 0 1,1 h 15.3457 c 0.8278,2.32506 3.05309,4 5.6543,4 3.30186,0 6,-2.69814 6,-6 0,-2.9609 -2.17093,-5.4344 -5,-5.91406 v -10.08594 a 1.0001,1.0001 0 0 0 -0.006,-0.0254 1.0001,1.0001 0 0 0 -0.0664,-0.3418 1.0001,1.0001 0 0 0 -0.0176,-0.0351 1.0001,1.0001 0 0 0 -0.0527,-0.11328 l -3,-5 A 1.0001,1.0001 0 0 0 129,486.01367 Z m 0.56641,2 h 4.21875 l -0.58399,3 h -5.43555 z m 6.25781,0 h 2.35742 l 0.60352,3 h -3.54493 z m 4.39844,0 h 3.21093 l 1.80079,3 h -4.40821 z m -13.22266,5 h 6 v 8 a 1.0001,1.0001 0 0 0 1.70703,0.70703 L 122,499.42773 l 2.29297,2.29297 A 1.0001,1.0001 0 0 0 126,501.01367 v -8 h 5 v 9.08594 c -2.82907,0.47966 -5,2.95316 -5,5.91406 h -14 z m 8,0 h 4 v 5.58594 l -1.29297,-1.29297 a 1.0001,1.0001 0 0 0 -1.41406,0 L 120,498.59961 Z m 12,11 c 2.22098,0 4,1.77902 4,4 0,2.22098 -1.77902,4 -4,4 -1.90036,0 -3.47694,-1.30297 -3.89258,-3.07031 a 1,1 0 0 0 -0.0527,-0.25977 C 128.01839,508.46564 128,508.24246 128,508.01367 c 0,-2.22098 1.77902,-4 4,-4 z"
+                                id="path453693"
+                                style="color:#FFF;fill:#FFF;fill-rule:evenodd;stroke-linecap:round;stroke-linejoin:round;stroke-miterlimit:4.1;-inkscape-stroke:none">
+                            </path>
+                        </g>
+                    </g>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="loginScreen close" id="loginScreen">
+        <div class="loginForm">
+            <h3>Login</h3>
+            <div class="inputFields">
+                <label for="UserName">Username</label>
+                <input type="text" name="UserName" id="UserName" autocomplete="off">
+            </div>
+            <div class="inputFields">
+                <label for="Password">Password</label>
+                <input type="password" name="Password" id="Password" autocomplete="off">
+            </div>
+            <button onclick="login()">Login</button>
+            <p id="errorMsg" style="color:red;" class="hide">Invalid Credentials</p>
+        </div>
+    </div>
+
+    <div class="Screens menuScreen close" id="menuScreen">
+        <div class="menu">
+            <div class="header">
+
+                <h2>Local <span>Courier</span></h2>
+                <p>Version 1.0</p>
+            </div>
+            <div class="menuContent">
+                <li class="toggleBtn">
+                    <span>On Duty</span>
+                    <span> <label class="switch">
+                            <input type="checkbox" id="duty_Toggle" onchange="dutyStatus()">
+                            <span class="slider round"></span>
+                        </label></span>
+                </li>
+                <li value="1" onclick="menuNavigation(this)">Add New Order</li>
+                <li value="2" onclick="menuNavigation(this)">Available Areas</li>
+                <li value="3" onclick="menuNavigation(this)">Fare Chart</li>
+                <li onclick="logout()">Log Out</li>
+            </div>
+        </div>
+        <div class="outside" onclick="closeMenu()">
+
+        </div>
+
+    </div>
+
+    <div class="Screens avlScreen close" id="AVL_areas_Screen">
+        <div class="header">
+            <h3>Available Areas</h3>
+        </div>
+        <div class="BackIcon" onclick="closeParent(this)">
+            <svg viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+                <path fill="#fff" d="M224 480h640a32 32 0 1 1 0 64H224a32 32 0 0 1 0-64z" />
+                <path fill="#fff"
+                    d="m237.248 512 265.408 265.344a32 32 0 0 1-45.312 45.312l-288-288a32 32 0 0 1 0-45.312l288-288a32 32 0 1 1 45.312 45.312L237.248 512z" />
+            </svg>
+        </div>
+        <div class="content">
+            <div class="searchBar">
+                <input type="text" id="searchBarAvlAreas" placeholder="Search Area"
+                    oninput="showAreasSuggessions(this)">
+                <button onclick="updateAvailableAreas()">Update</button>
+            </div>
+            <div class="selectOptions">
+                <div class="option">
+                    <input type="checkbox" id="SelectAllCheckBox">
+                    <label onclick="selectAllAreas()">Select All</label>
+                </div>
+            </div>
+            <div class="areasList" id="areasList">
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDoJO6lp7s_vnewcL6VsaHhWhgMycOUjcM",
+            authDomain: "local-courier-e33c7.firebaseapp.com",
+            projectId: "local-courier-e33c7",
+            storageBucket: "local-courier-e33c7.firebasestorage.app",
+            messagingSenderId: "348615356784",
+            appId: "1:348615356784:web:7ee9cb3ad3a1267fb09fb5",
+            measurementId: "G-W6YZNPZJSY"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const auth = firebase.auth();
+    </script>
+    <script src="RT_Helpers.js"></script>
+    <script src="data.js"></script>
+    <script src="script.js"></script>
+</body>
+
+
+</html>
