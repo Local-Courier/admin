@@ -976,10 +976,12 @@ function menuNavigation(ref) {
                 getId('SelectAllCheckBox').checked = true;
             } else {
                 getId('SelectAllCheckBox').checked = false;
-                if (data.includes(",")) {
-                    selectedAVLAreas = data.split(",");
-                } else {
-                    selectedAVLAreas.push(data);
+                if (data != "") {
+                    if (data.includes(",")) {
+                        selectedAVLAreas = data.split(",");
+                    } else {
+                        selectedAVLAreas.push(data);
+                    }
                 }
             }
         }).then(() => {
@@ -1022,6 +1024,9 @@ function updateAvailableAreas() {
     } else {
         firebase.database().ref("AVL_Areas").set(selectedAVLAreasString);
     }
+
+    setValue('searchBarAvlAreas', "");
+    close('AVL_areas_Screen');
 }
 
 function fillAvailableAreas(array) {
