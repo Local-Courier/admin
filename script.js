@@ -34,65 +34,10 @@ class order {
     }
 }
 
-requestsArray = [
-    { "PickupArea": "Lalapet", "DeliveryArea": "Mehdipatnam", "Status": "Accepted", "date": "01/07/2025", "time": "2:45 PM", "key": "1" },
-
-    { "PickupArea": "Medchal", "DeliveryArea": "Lalapet", "Status": "Rejected", "date": "02/07/2025", "time": "5:00 PM", "key": "2" },
-
-    { "PickupArea": "Mehdipatnam", "DeliveryArea": "Patancheruvu", "Status": "Accepted", "date": "02/07/2025", "time": "12:45 PM", "key": "3" },
-
-    { "PickupArea": "Secunderabad", "DeliveryArea": "Medchal", "Status": "Accepted", "date": "02/07/2025", "time": "4:15 PM", "key": "4" },
-
-    { "PickupArea": "Lalapet", "DeliveryArea": "Secunderabad", "Status": "Timeout", "date": "11/07/2025", "time": "11:45 AM", "key": "5" },
-
-    { "PickupArea": "Nagaram", "DeliveryArea": "Mehdipatnam", "Status": "Accepted", "date": "07/07/2025", "time": "5:30 PM", "key": "6" },
-]
-
-ordersArray = [
-    new order(80, "Confirmed", "Lalapet", "Ram Theater", "12:35 PM", 0, "8367629464", "", "Books/Records", "Nagaram", "Nagaram Bus Stop", "11:30 AM", "9908791864", "Ram Teja", "", "8367629464", "Ramudu", "Accepted", "24/07/2025", "8367629464", "11:00 AM", "Delivered", "Cash"),
-
-    new order(65, "Confirmed", "Ashok Nagar (NFC)", "Bus Stop", "12:35 PM", 0, "8367629464", "", "Books/Records", "Secunderabad", "Rethifile Bus Station", "11:30 AM", "9908791864", "Ram Teja", "", "8525365214", "Nani", "Accepted", "24/07/2025", "9636565625", "11:00 AM", "Delivered", "Online"),
-
-
-    new order(75, "Confirmed", "Ameerpet", "Metro Station", "12:35 PM", 0, "8367629464", "", "Books/Records", "Malkajgiri", "Sai Ram Bus Stop", "11:30 AM", "9908791864", "Pravalika", "", "8367629464", "Ganesh", "Accepted", "24/07/2025", "8367629464", "11:00 AM", "Delivered", "Online"),
-
-
-    new order(150, "Confirmed", "RG Colony", "2BHK Bus Stop", "2:34 PM", 0, "8367629464", "", "Books/Records", "Lalapet", "Majid Bus Stop", "11:30 AM", "9908791864", "Ram Teja", "", "8367629464", "Ramudu", "Accepted", "23/07/2025", "8367629464", "1:00 PM", "Picked", "Cash"),
-]
-
-
 let initialLoadCompleteREQ = false;
 let initialLoadCompleteORD = false;
 
 getId('time_date_Home').innerHTML = getHomeDateTime();
-
-firebase.database().ref("onDuty").on("child_added", function (snapshot) {
-    if (!initialLoadCompleteREQ) return;
-
-    const newOrder = snapshot.val();
-    newOrder.key = snapshot.key;
-    requestsArray.push(newOrder);
-    fillDashboard();
-});
-
-firebase.database().ref("offDuty").on("child_added", function (snapshot) {
-    if (!initialLoadCompleteREQ) return;
-
-    const newOrder = snapshot.val();
-    newOrder.key = snapshot.key;
-    requestsArray.push(newOrder);
-    fillDashboard();
-});
-
-firebase.database().ref("confirmedOrders").on("child_added", function (snapshot) {
-    if (!initialLoadCompleteORD) return;
-    console.log("child Added ORD");
-    const newOrder = snapshot.val();
-    newOrder.key = snapshot.key;
-    ordersArray.push(newOrder);
-
-    fillDashboard();
-});
 
 
 function InitialLoadDatabase() {
@@ -476,7 +421,7 @@ function confirmOrderAction() {
         } else {
             Amount = Amount;
         }
-    } else if (DeliveryMode == "Normal") {
+    } else if (DeliveryMode == "Standard") {
         if (Amount.includes("-")) {
             Amount = Amount.split("-")[0];
             Duration = Duration.split("-")[0];
@@ -588,8 +533,8 @@ function viewORDitem(Item) {
     closeREQpopup();
     setText('PD_Areas_VD_Popup', Item.PD_Areas);
     setText('PD_Points_VD_Popup', Item.PD_Points);
-    setText('SR_Details_VD_Popup', Item.R_Name + " - " + Item.S_Name);
-    setText('MOB_Details_VD_Popup', Item.R_Mobile + " - " + Item.S_Mobile);
+    setText('SR_Details_VD_Popup', Item.S_Name + " - " + Item.R_Name);
+    setText('MOB_Details_VD_Popup', Item.S_Mobile + " - " + Item.R_Mobile);
     setText('item_Details_VD_Popup', Item.P_Category);
     setText('orderNo_VD_Popup', Item.O_Number);
     setText('date_VD_Popup', Item.date);
@@ -692,15 +637,15 @@ function timer(deadline) {
         const F_mins = remaining.minutes.toString().padStart(2, '0');
         const F_sec = remaining.seconds.toString().padStart(2, '0');
 
-        setText('T_hrs', F_hrs);
+        if (hrs > D_hrs || (hrs == D_hrs && min > D_min) || (hrs == D_hrs && min == D_min && sec > D_sec)) {
+            getId('timeLeft_VLD').classList.add('timeUp');
+            setText('T_hrs', "-" + F_hrs);
+        } else {
+            setText('T_hrs', F_hrs);
+        }
+
         setText('T_min', F_mins);
         setText('T_sec', F_sec);
-
-        // Check for timeout
-        if (remaining.hours === 0 && remaining.minutes === 0 && remaining.seconds === 0) {
-            clearInterval(interval); // stop the timer
-            onTimeOut(); // call your timeout function
-        }
     }, 1000);
 }
 
@@ -742,23 +687,26 @@ function onTimeOut() {
 }
 
 function subtractHMS(startH, startM, startS, endH, endM, endS) {
-    // Convert both times to total seconds
-    const startTotal = startH * 3600 + startM * 60 + startS;
-    const endTotal = endH * 3600 + endM * 60 + endS;
+    const today = new Date();
 
-    let diff = endTotal - startTotal;
+    // Create Date objects for today
+    const startTime = new Date(today.getFullYear(), today.getMonth(), today.getDate(), startH, startM, startS);
+    const endTime = new Date(today.getFullYear(), today.getMonth(), today.getDate(), endH, endM, endS);
 
-    // If end is before start, assume it's on the next day
-    if (diff < 0) {
-        diff += 24 * 3600;
-    }
+    let diff = endTime - startTime; // difference in ms (can be negative)
 
-    const hours = Math.floor(diff / 3600);
-    const minutes = Math.floor((diff % 3600) / 60);
-    const seconds = diff % 60;
+    const sign = diff < 0 ? -1 : 1;
+    diff = Math.abs(diff);
+
+    // Only apply sign to hours
+    const hours = Math.floor(diff / 3600000) * sign;
+    const minutes = Math.floor((diff % 3600000) / 60000);
+    const seconds = Math.floor((diff % 60000) / 1000);
 
     return { hours, minutes, seconds };
 }
+
+
 
 function removeActive() {
     getId("NavBar").children[0].classList.remove('active');
